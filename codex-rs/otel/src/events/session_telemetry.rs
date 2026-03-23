@@ -84,6 +84,7 @@ pub struct SessionTelemetryMetadata {
     pub(crate) service_name: Option<String>,
     pub(crate) session_source: String,
     pub(crate) model: String,
+    pub(crate) model_metric_tag: String,
     pub(crate) slug: String,
     pub(crate) log_user_prompts: bool,
     pub(crate) app_version: &'static str,
@@ -105,6 +106,7 @@ impl SessionTelemetry {
 
     pub fn with_model(mut self, model: &str, slug: &str) -> Self {
         self.metadata.model = model.to_owned();
+        self.metadata.model_metric_tag = sanitize_metric_tag_value(model);
         self.metadata.slug = slug.to_owned();
         self
     }
@@ -249,7 +251,7 @@ impl SessionTelemetry {
             session_source: self.metadata.session_source.as_str(),
             originator: self.metadata.originator.as_str(),
             service_name: self.metadata.service_name.as_deref(),
-            model: self.metadata.model.as_str(),
+            model: self.metadata.model_metric_tag.as_str(),
             app_version: self.metadata.app_version,
         }
         .into_tags()
@@ -279,6 +281,7 @@ impl SessionTelemetry {
                 service_name: None,
                 session_source: session_source.to_string(),
                 model: model.to_owned(),
+                model_metric_tag: sanitize_metric_tag_value(model),
                 slug: slug.to_owned(),
                 log_user_prompts,
                 app_version: env!("CARGO_PKG_VERSION"),
